@@ -58,6 +58,8 @@ import {
     ModulusSelf,
     ExpSelf,
     MultiLineComment,
+    isStrictEqual,
+    isNotStrictEqual
 } from "./lexer.js";
 import { FParser } from "../tools/functionCreator.js";
 
@@ -179,7 +181,12 @@ export class SharpParser extends CstParser {
     public equalityExpression = this.RULE("equalityExpression", () => {
         this.SUBRULE(this.comparisonExpression);
         this.MANY(() => {
-            this.OR([{ ALT: () => this.CONSUME(isEqual) }, { ALT: () => this.CONSUME(NotEqual) }]); //add strict eqaulity and strict not equal
+            this.OR([
+                { ALT: () => this.CONSUME(isEqual) },
+                { ALT: () => this.CONSUME(NotEqual) },
+                { ALT: () => this.CONSUME(isStrictEqual) },
+                { ALT: () => this.CONSUME(isNotStrictEqual) }
+            ]);
             this.SUBRULE2(this.comparisonExpression);
         });
     });

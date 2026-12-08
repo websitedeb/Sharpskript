@@ -20,7 +20,7 @@ local obj var e = {
 local int const a = e.x + 1;
 
 print(a);
-print(e.x);
+print(e.z === true);
 `;
 
 

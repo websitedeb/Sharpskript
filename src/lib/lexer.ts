@@ -211,6 +211,16 @@ export const isEqual = createToken({
   pattern: /==/,
 });
 
+export const isStrictEqual = createToken({
+  name: "isStrictEqual",
+  pattern: /===/,
+});
+
+export const isNotStrictEqual = createToken({
+  name: "isNotStrictEqual",
+  pattern: /!==/,
+});
+
 export const Comma = createToken({
   name: "Comma",
   pattern: /,/,
@@ -313,6 +323,8 @@ export const allTokens = [
   MultiLineComment,
   GreaterOrEqual,
   LessOrEqual,
+  isStrictEqual,
+  isNotStrictEqual,
   NotEqual,
   isEqual,
   Increment,
@@ -368,7 +380,7 @@ export const allTokens = [
   Colon,
   Dot,
   SquareClosedBracket,
-  SquareOpenBracket,
+  SquareOpenBracket
 ];
 
 export const SharpLexer = new Lexer(allTokens);

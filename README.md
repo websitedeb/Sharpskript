@@ -64,8 +64,8 @@ msg = "Yo";
 
 -#- objects
 local obj const object = {
-    one: 1,
-    two: "two"
+    int one: 1,
+    string two: "two"
 };
 
 print(obj.one);

@@ -6,13 +6,21 @@ import { SemanticAnalyzer } from "./lib/semantic.js";
 import { Compiler } from "./lib/compiler.js";
 
 import { VM } from "./lib/vm.js";
+import assert from "node:assert/strict";
 
 const input = `
---# this should
-be a 
-comment #--
-local int var inc = 2;
-print((not true) and false);
+local obj var e = { 
+    int x : (1+1), 
+    string y : "Hello", 
+    bool z : true,
+    double d : 2.5,
+    char c : 'q'
+};
+
+local int const a = e.x + 1;
+
+print(a);
+print(e.x);
 `;
 
 
@@ -76,6 +84,11 @@ console.log("\n========== SEMANTICS ==========")
 
 const semanticAnalyzer = new SemanticAnalyzer();
 semanticAnalyzer.analyze(cst);
+
+console.log("Variables in the program:");
+const variables = semanticAnalyzer.getVariables();
+console.log(variables);
+console.log(null);
 
 console.log("Semantics Analyzed Perfectly")
 

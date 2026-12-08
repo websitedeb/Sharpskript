@@ -75,130 +75,53 @@ export class SemanticAnalyzer {
             });   
         } 
         else {
-            const pairs = this.objDescribe(valueNode);
-
-            const objfunc = (
-                pair: Record<string, any>,
-                parentName: string
-            ): void => {
-                for (const [key, value] of Object.entries(pair)) {
-                    const currentName = `${parentName}.${key}`;
-
-                    if (this.getTypeofValue(value) != "obj") {
-                        this.variables.set(currentName, {
-                            name: currentName,
-                            scope,
-                            type: this.getTypeofValue(value),
-                            declaration,
-                            value: value.toString(),
-                            isNullable
-                        });
-                    } else {
-                        objfunc(value, currentName);
-                    }
-                }
-            };
-
-            objfunc(pairs, name);
+            this.registerObjectProperties(valueNode, name, scope, declaration);
         }
     }
 
-    private getTypeofValue(value : any): string {
-        if (typeof value === "string") {
-            return "string";
-        }
-        else if (typeof value === "number") {
-            return Number.isInteger(value) ? "integer" : "double";
-        }
-        else if (typeof value === "boolean" || value === "true" || value === "false") {
-            return "boolean";
-        }
-        else if (typeof value === "object" && value !== null) {
-            return "obj";
-        }
-        else if (value.startsWith('\'') && value.endsWith('\'')) {
-            return "char";
-        }
-        else {
-            throw new Error(`Unknown type for value: ${value}`);
+    private registerObjectProperties(node: CstNode, parentName: string, scope: string, declaration: string): void {
+        const objectNode = this.findNode(node, "obj");
+        if (!objectNode) throw new Error(`Expected object value for '${parentName}'.`);
+
+        const properties = (objectNode.children.objectProperty ?? []) as CstNode[];
+        for (const property of properties) {
+            const typeNode = property.children.type?.[0] as CstNode;
+            const keyToken = property.children.key?.[0] as IToken;
+            const valueNode = property.children.value?.[0] as CstNode;
+            const propertyType = this.getType(typeNode);
+            const nullable = property.children.Nullable !== undefined;
+            const propertyName = `${parentName}.${keyToken.image}`;
+
+            if (!this.isValueAssignableTo(propertyType, valueNode, nullable)) {
+                throw new Error(`Assigned value is not valid for variable '${propertyName}' of type '${propertyType}'.`);
+            }
+
+            if (propertyType === "obj") {
+                this.registerObjectProperties(valueNode, propertyName, scope, declaration);
+            } else {
+                this.variables.set(propertyName, {
+                    name: propertyName,
+                    scope,
+                    type: propertyType,
+                    declaration,
+                    value: this.describeExpression(valueNode),
+                    isNullable: nullable
+                });
+            }
         }
     }
 
-    private objDescribe(node: CstNode): Record<string, any> {
-        const tokens = this.collectTokens(node);
-        let index = 0;
-
-        const parseObject = (): Record<string, any> => {
-            const result: Record<string, any> = {};
-
-            if (tokens[index]?.image === "{") {
-                index++;
-            }
-
-            while (index < tokens.length && tokens[index]?.image !== "}") {
-                const keyToken = tokens[index];
-                if (!keyToken) {
-                    throw new Error("Expected object key");
-                }
-                const key = keyToken.image;
-                index++;
-
-                if (tokens[index]?.image === ":") {
-                    index++;
-                } else {
-                    throw new Error(`Expected ':' after key '${key}'`);
-                }
-
-                let value: any;
-
-                if (tokens[index]?.image === "{") {
-                    value = parseObject();
-                } else {
-                    const expressionTokens: string[] = [];
-
-                    while (
-                        index < tokens.length &&
-                        tokens[index]?.image !== "," &&
-                        tokens[index]?.image !== "}"
-                    ) {
-                        const token = tokens[index];
-                        if (!token) {
-                            break;
-                        }
-                        expressionTokens.push(token.image);
-                        index++;
-                    }
-
-                    const expression = expressionTokens.join("");
-
-                    if (expression.startsWith('"') && expression.endsWith('"')) {
-                        value = expression.slice(1, -1);
-                    } else if (!isNaN(Number(expression))) {
-                        value = Number(expression);
-                    } else if (expression === "true") {
-                        value = true;
-                    } else if (expression === "false") {
-                        value = false;
-                    } else {
-                        value = expression;
-                    }
-                }
-
-                result[key] = value;
-
-                if (tokens[index]?.image === ",") {
-                    index++;
+    private findNode(node: CstNode, name: string): CstNode | undefined {
+        if (node.name === name) return node;
+        for (const children of Object.values(node.children)) {
+            for (const child of children) {
+                if (!("image" in child)) {
+                    const found = this.findNode(child as CstNode, name);
+                    if (found) return found;
                 }
             }
-
-            if (tokens[index]?.image === "}") {
-                index++;
-            }
-
-            return result;
-        };
-
-        return parseObject();
+        }
+        return undefined;
     }
 
     private visitReStatement(node : CstNode){
@@ -467,5 +390,9 @@ export class SemanticAnalyzer {
 
     private startOffset(node: CstNode): number {
         return this.collectTokens(node)[0]?.startOffset ?? Number.MAX_SAFE_INTEGER;
+    }
+
+    public getVariableList(): Map<string, Variable> {
+        return this.variables;
     }
 }

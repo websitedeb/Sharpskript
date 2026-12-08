@@ -87,7 +87,7 @@ then multiplication/division, then addition/subtraction. `^` is the exponentiati
 operator.
 
 Comparisons use `<` and `>` (spelled `OpenTag` and `CloseTag` in the lexer),
-`<=`, and `>=`. Equality uses `==` and `!=`. Comparisons and equality produce
+`<=`, and `>=`. Equality uses `==`, `===`, `!=`, and `!==`. Comparisons and equality produce
 booleans. Logical expressions use `and` / `&&`, `or` / `||`, and unary `not` / `!`.
 The word forms are reserved only when used as whole words; for example,
 `orange` remains an identifier.

@@ -12,6 +12,31 @@
     "yargs": "^18.1.0"
   },
   "type": "module",
+  "name": "sharpskript-language-support",
+  "displayName": "SharpSkript Language Support",
+  "description": "Syntax highlighting and editor support for SharpSkript .sharp files",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "sharpskript",
+        "aliases": ["SharpSkript", "sharpskript"],
+        "extensions": [".sharp"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "sharpskript",
+        "scopeName": "source.sharpskript",
+        "path": "./syntaxes/sharpskript.tmLanguage.json"
+      }
+    ]
+  },
   "scripts": {
     "start": "node dist/cli.js run ./example.sharp --verbose",
     "test": "node dist/test.js"

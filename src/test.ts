@@ -14,13 +14,15 @@ local obj var e = {
     string y : "Hello", 
     bool z : true,
     double d : 2.5,
-    char c : 'q'
+    char c : 'q',
+    int? t: null
 };
 
 local int const a = e.x + 1;
 
 print(a);
 print(e.z === true);
+print(e.t);
 `;
 
 

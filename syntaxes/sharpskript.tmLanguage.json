@@ -1,0 +1,110 @@
+{
+  "name": "SharpSkript",
+  "scopeName": "source.sharpskript",
+  "fileTypes": ["sharp"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#declarations" },
+    { "include": "#constants" },
+    { "include": "#keywords" },
+    { "include": "#functions" },
+    { "include": "#numbers" },
+    { "include": "#operators" },
+    { "include": "#punctuation" }
+  ],
+  "repository": {
+    "declarations": {
+      "patterns": [
+        {
+          "name": "meta.declaration.mutable.sharpskript",
+          "match": "\\b(local|global)\\s+(string|int|bool|double|char|obj)\\??\\s+(var)\\s+([A-Za-z]\\w*)",
+          "captures": {
+            "1": { "name": "storage.modifier.sharpskript" },
+            "2": { "name": "storage.type.sharpskript" },
+            "3": { "name": "storage.modifier.sharpskript" },
+            "4": { "name": "variable.other.mutable.sharpskript" }
+          }
+        },
+        {
+          "name": "meta.declaration.constant.sharpskript",
+          "match": "\\b(local|global)\\s+(string|int|bool|double|char|obj)\\??\\s+(const)\\s+([A-Za-z]\\w*)",
+          "captures": {
+            "1": { "name": "storage.modifier.sharpskript" },
+            "2": { "name": "storage.type.sharpskript" },
+            "3": { "name": "storage.modifier.sharpskript" },
+            "4": { "name": "variable.other.constant.sharpskript" }
+          }
+        }
+      ]
+    },
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.block.sharpskript",
+          "begin": "--#",
+          "end": "#--"
+        },
+        {
+          "name": "comment.line.sharpskript",
+          "begin": "-#-",
+          "end": "$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.sharpskript",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [{ "name": "constant.character.escape.sharpskript", "match": "\\\\." }]
+        },
+        {
+          "name": "string.quoted.single.sharpskript",
+          "begin": "'",
+          "end": "'",
+          "patterns": [{ "name": "constant.character.escape.sharpskript", "match": "\\\\." }]
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        { "name": "constant.language.boolean.sharpskript", "match": "\\b(?:true|false)\\b" },
+        { "name": "constant.language.null.sharpskript", "match": "\\bnull\\b" }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        { "name": "storage.modifier.sharpskript", "match": "\\b(?:local|global|var|const)\\b" },
+        { "name": "storage.type.sharpskript", "match": "\\b(?:string|int|bool|double|char|obj)\\b\\??" },
+        { "name": "keyword.operator.logical.sharpskript", "match": "\\b(?:and|or|not)\\b" }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        { "name": "support.function.sharpskript", "match": "\\bprint\\b(?=\\s*\\()" }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        { "name": "constant.numeric.float.sharpskript", "match": "\\b\\d+\\.\\d+\\b" },
+        { "name": "constant.numeric.integer.sharpskript", "match": "\\b\\d+\\b" }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        { "name": "keyword.operator.comparison.sharpskript", "match": "===|!==|==|!=|<=|>=|<|>" },
+        { "name": "keyword.operator.assignment.sharpskript", "match": "\\+=|-=|\\*=|/=|%=|\\^=|=" },
+        { "name": "keyword.operator.logical.sharpskript", "match": "&&|\\|\\||!" },
+        { "name": "keyword.operator.arithmetic.sharpskript", "match": "\\.\\.|\\+\\+|--|[+*/^%-]" }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        { "name": "punctuation.separator.sharpskript", "match": "[;,.:]" },
+        { "name": "punctuation.section.braces.sharpskript", "match": "[{}()]" }
+      ]
+    }
+  }
+}

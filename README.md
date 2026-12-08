@@ -130,6 +130,14 @@ sharplang run <file>
 ```
 this runs it for you
 
+## Editor highlighting
+
+The repository includes VS Code language support for `.sharp` files, including
+syntax colors, bracket matching, quote pairing, and comment toggling. To try it
+locally, open this folder in VS Code, press **F5** to open an Extension Development
+Host window, then open a `.sharp` file in that window. If needed, choose
+**SharpSkript** from the language mode picker in the bottom-right corner.
+
 right now, run like this:
 ```node dist/cli.js run your_file.sharp```
 

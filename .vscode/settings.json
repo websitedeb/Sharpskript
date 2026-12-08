@@ -1,0 +1,18 @@
+{
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": "storage.type.sharpskript",
+        "settings": { "foreground": "#00C853" }
+      },
+      {
+        "scope": "variable.other.mutable.sharpskript",
+        "settings": { "foreground": "#87CEFA" }
+      },
+      {
+        "scope": "variable.other.constant.sharpskript",
+        "settings": { "foreground": "#008B8B" }
+      }
+    ]
+  }
+}

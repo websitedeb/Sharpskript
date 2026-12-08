@@ -179,7 +179,7 @@ export class SharpParser extends CstParser {
     public equalityExpression = this.RULE("equalityExpression", () => {
         this.SUBRULE(this.comparisonExpression);
         this.MANY(() => {
-            this.OR([{ ALT: () => this.CONSUME(isEqual) }, { ALT: () => this.CONSUME(NotEqual) }]);
+            this.OR([{ ALT: () => this.CONSUME(isEqual) }, { ALT: () => this.CONSUME(NotEqual) }]); //add strict eqaulity and strict not equal
             this.SUBRULE2(this.comparisonExpression);
         });
     });
@@ -281,6 +281,10 @@ export class SharpParser extends CstParser {
     });
 
     public objectProperty = this.RULE("objectProperty", () => {
+        this.SUBRULE(this.type);
+        this.OPTION(() => {
+            this.CONSUME(Nullable);
+        });
         this.CONSUME(Identifier, { LABEL: "key" });
         this.CONSUME(Colon);
         this.SUBRULE(this.value, { LABEL: "value" });

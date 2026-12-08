@@ -1,16 +1,12 @@
-local obj var object = { 
-    e: "1",
-    t:2,
-    tj: {
-        p: "e"
-    }
+local obj var e = { 
+    int x : (1+1), 
+    string y : "Hello", 
+    bool z : true,
+    double d : 2.5,
+    char c : 'q'
 };
 
-local obj? var number = {
-    t: (2+2),
-    u: null
-};
+local int const a = e.x + 1;
 
-number.u = object.tj.p;
-
-print(number.u)
+print(a);
+print(e.x);

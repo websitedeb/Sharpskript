@@ -136,12 +136,46 @@ export class Compiler {
     }
 
     private compileExpressionNode(node: CstNode): string {
-        return this.collectTokens(node)
-            .map(token => token.image === "^" ? "**" : token.image === ".." ? "+" : token.image)
-            .map(token => token === "not" ? "!" : token)
-            .map(token => token === "and" ? "&&" : token)
-            .map(token => token === "or" ? "||" : token)
-            .join(" ");
+        if (node.name === "obj") {
+            return this.compileObject(node);
+        }
+        const tokens = this.collectTokens(node);
+        const objectNodes = this.findNodes(node, "obj").sort((left, right) => this.startOffset(left) - this.startOffset(right));
+        const objectsByStart = new Map(objectNodes.map(object => [this.startOffset(object), object]));
+        const compiled: string[] = [];
+        for (let index = 0; index < tokens.length;) {
+            const token = tokens[index] as IToken;
+            const object = objectsByStart.get(token.startOffset);
+            if (object) {
+                const endOffset = this.collectTokens(object).at(-1)?.endOffset ?? token.startOffset;
+                compiled.push(this.compileObject(object));
+                while (index < tokens.length && (tokens[index] as IToken).startOffset <= endOffset) index++;
+                continue;
+            }
+            compiled.push(token.image === "^" ? "**" : token.image === ".." ? "+" : token.image);
+            index++;
+        }
+        return compiled.map(token => token === "not" ? "!" : token === "and" ? "&&" : token === "or" ? "||" : token).join(" ");
+    }
+
+    private compileObject(node: CstNode): string {
+        const properties = (node.children.objectProperty ?? []) as CstNode[];
+        const entries = properties.map(property => {
+            const key = property.children.key?.[0] as IToken;
+            const value = property.children.value?.[0] as CstNode;
+            return `${key.image}: ${this.compileValue(value)}`;
+        });
+        return `{ ${entries.join(", ")} }`;
+    }
+
+    private findNodes(node: CstNode, name: string): CstNode[] {
+        const matches = node.name === name ? [node] : [];
+        for (const children of Object.values(node.children)) {
+            for (const child of children) {
+                if (!("image" in child)) matches.push(...this.findNodes(child as CstNode, name));
+            }
+        }
+        return matches;
     }
 
     private collectTokens(node: CstNode): IToken[] {

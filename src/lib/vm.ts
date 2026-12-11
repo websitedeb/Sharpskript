@@ -3,7 +3,7 @@ export class VM {
         try{
             eval(code);
         } catch (err) {
-            console.error("Runtime Error Occured: " + err);
+            console.error("Runtime Error Occonadifcdisnindonaoinnjnoured: " + err);
         }
     }
 }
